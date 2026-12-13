@@ -1,0 +1,19 @@
+text,sentiment,date
+"I love this product. It works perfectly and exceeded my expectations.",positive,2026-11-01
+"Excellent quality and very easy to use.",positive,2026-11-02
+"Fantastic experience and helpful customer service.",positive,2026-11-03
+"Great value for money. I am very happy.",positive,2026-11-04
+"Works exactly as described. Smooth and reliable.",positive,2026-11-05
+"Really impressed with the quality.",positive,2026-11-06
+"This is a terrible product. It stopped working.",negative,2026-11-01
+"Very disappointed. The quality is poor.",negative,2026-11-02
+"Delivery was late and support never responded.",negative,2026-11-03
+"The application keeps crashing. Very frustrating.",negative,2026-11-04
+"I regret buying this. It does not work.",negative,2026-11-05
+"This was a waste of money.",negative,2026-11-06
+"The product arrived today. I have not tried it yet.",neutral,2026-11-01
+"The package contains the item and an instruction booklet.",neutral,2026-11-02
+"I contacted support to ask about available sizes.",neutral,2026-11-03
+"The application has three sections and a settings page.",neutral,2026-11-04
+"My order was placed Monday and shipped yesterday.",neutral,2026-11-05
+"The product is available in black, blue, and silver.",neutral,2026-11-06
