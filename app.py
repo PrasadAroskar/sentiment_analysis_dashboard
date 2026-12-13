@@ -1,6 +1,7 @@
 """Flask web application for the sentiment analysis dashboard."""
 # Import built-in helpers for files, JSON, timing, and timestamps.
-import json, time
+import json, re, time
+from io import StringIO
 from pathlib import Path
 from datetime import datetime
 # Import Flask routing, forms, messages, and JSON responses.
@@ -29,15 +30,41 @@ app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 MODEL = load_model()
 
 def save_history(df):
-    """Append analyzed rows to the persistent dashboard history."""
+    """Append analyzed rows without joining onto a missing final newline."""
+    # Keep each record on its own line, including after a spreadsheet save.
+    if HISTORY.exists() and HISTORY.stat().st_size:
+        with HISTORY.open("rb+") as file:
+            file.seek(-1, 2)
+            if file.read(1) not in (b"\n", b"\r"):
+                file.write(b"\n")
     # Save only columns used by the dashboard.
     df[["text", "date", "sentiment", "confidence"]].to_csv(
         HISTORY, mode="a", header=not HISTORY.exists(), index=False)
 
 def get_history():
-    """Read analysis history or return an empty dataframe."""
-    if HISTORY.exists(): return pd.read_csv(HISTORY, parse_dates=["date"])
-    return pd.DataFrame(columns=["text", "date", "sentiment", "confidence"])
+    """Read history and repair a record boundary lost during a spreadsheet save."""
+    columns = ["text", "date", "sentiment", "confidence"]
+    if not HISTORY.exists():
+        return pd.DataFrame(columns=columns)
+
+    raw = HISTORY.read_text(encoding="utf-8-sig")
+    # A missing newline can join a confidence value directly to a quoted next comment.
+    repaired_text, boundaries = re.subn(
+        r'(\d+\.\d+)(?="[^"\n]+",\d{4}-\d{2}-\d{2})', r"\1\n", raw)
+    df = pd.read_csv(StringIO(repaired_text), parse_dates=["date"])
+    df.columns = [str(column).strip().lstrip("\ufeff").lower() for column in df.columns]
+    missing = [column for column in columns if column not in df.columns]
+    if missing:
+        raise ValueError("Analysis history is missing columns: " + ", ".join(missing))
+    df = df[columns]
+    df["sentiment"] = df["sentiment"].astype(str).str.strip().str.lower()
+    df["confidence"] = pd.to_numeric(df["confidence"], errors="coerce")
+    df = df.dropna(subset=["text", "date", "confidence"]).reset_index(drop=True)
+
+    # Rewrite only when repairing the damaged row boundary, keeping the recovered rows.
+    if boundaries:
+        df.to_csv(HISTORY, index=False)
+    return df
 
 def get_feedback():
     """Read saved user feedback without failing on a missing file."""

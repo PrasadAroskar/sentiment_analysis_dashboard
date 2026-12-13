@@ -31,11 +31,13 @@ def preprocess_text(text):
 
 def load_text_csv(path):
     """Load CSV and require a text column; add a date if missing."""
-    # Read the uploaded file.
-    df = pd.read_csv(path)
+    # Detect comma, semicolon, or tab delimiters used by spreadsheet locales.
+    df = pd.read_csv(path, sep=None, engine="python", encoding="utf-8-sig")
+    # Normalize headers so BOMs, capitalization, and surrounding spaces do not hide fields.
+    df.columns = [str(column).strip().lstrip("\ufeff").lower() for column in df.columns]
     # Accept common alternatives to the text column.
     if "text" not in df.columns:
-        matches = [c for c in df.columns if c.lower() in {"review", "comment", "content"}]
+        matches = [c for c in df.columns if c in {"review", "comment", "content"}]
         if matches: df = df.rename(columns={matches[0]: "text"})
     if "text" not in df.columns:
         raise ValueError("CSV must contain a text column (or review, comment, content).")

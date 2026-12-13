@@ -1,0 +1,6 @@
+text,date,sentiment,confidence
+"The update is promising, but after two crashes I cannot call it reliable yet.",2026-12-13,positive,0.3886230977044355
+"Support responded quickly, though the fix introduced another issue.",2026-12-13,negative,0.4322452441032479
+"It is not bad, but I would not recommend it at this price.",2026-12-13,negative,0.33450896322117596
+The interface is simple; finding the export option is anything but.,2026-12-13,negative,0.33450896322117596
+"I expected less from the demo, and it still managed to disappoint me.",2026-12-13,negative,0.33450896322117596
