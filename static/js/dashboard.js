@@ -1,0 +1,1 @@
+// Placeholder for optional future browser-side interactions.\n
